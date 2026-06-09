@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Estudo — Sistemas Operacionais (Revisão)</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: #f0f2f5;
+  color: #1a1a2e;
+  line-height: 1.7;
+  font-size: 16px;
+}
+
+/* ── Header ── */
+header {
+  background: linear-gradient(135deg, #1e3a5f 0%, #2563eb 100%);
+  color: #fff;
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+}
+header::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  opacity: 0.5;
+}
+header h1 { font-size: 2rem; font-weight: 700; position: relative; z-index: 1; letter-spacing: -0.5px; }
+header p { margin-top: 0.5rem; opacity: 0.85; font-size: 1.05rem; position: relative; z-index: 1; }
+header .badge {
+  display: inline-block;
+  margin-top: 1rem;
+  padding: 0.3rem 1.2rem;
+  border-radius: 20px;
+  background: rgba(255,255,255,0.18);
+  font-size: 0.85rem;
+  font-weight: 600;
+  position: relative; z-index: 1;
+  backdrop-filter: blur(4px);
+}
+
+/* ── Main container ── */
+.container { max-width: 960px; margin: 0 auto; padding: 1.5rem; }
+
+/* ── TOC ── */
+.toc {
+  margin: 1.5rem 0 2rem;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 0.5rem;
+}
+.toc a {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.7rem 1rem;
+  background: #fff;
+  border-radius: 10px;
+  text-decoration: none;
+  color: #1a1a2e;
+  font-size: 0.9rem;
+  font-weight: 500;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  transition: transform 0.15s, box-shadow 0.15s;
+  border: 1px solid #e9edf2;
+}
+.toc a:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(37,99,235,0.12);
+  border-color: #2563eb;
+}
+.toc .num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: #eef2ff;
+  color: #2563eb;
+  font-size: 0.78rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* ── Topic card ── */
+.topic {
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.06);
+  margin-bottom: 1.8rem;
+  overflow: hidden;
+  border: 1px solid #e9edf2;
+}
+.topic-header {
+  padding: 1.2rem 1.8rem;
+  background: #f8faff;
+  border-bottom: 1px solid #e9edf2;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+.topic-header .num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: #2563eb;
+  color: #fff;
+  font-size: 0.95rem;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+.topic-header h2 {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #1a1a2e;
+}
+.topic-body { padding: 1.5rem 1.8rem; }
+
+/* ── Theory section ── */
+.theory { margin-bottom: 1rem; }
+.theory h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #2563eb;
+  margin-bottom: 0.8rem;
+}
+.theory p { margin-bottom: 0.8rem; color: #334155; }
+.theory ul, .theory ol { margin: 0.5rem 0 0.8rem 1.4rem; color: #334155; }
+.theory li { margin-bottom: 0.25rem; }
+
+/* ── Question blockquote ── */
+.question {
+  margin: 1rem 0;
+  padding: 1rem 1.2rem;
+  background: #f8fafc;
+  border-left: 4px solid #f59e0b;
+  border-radius: 0 10px 10px 0;
+  color: #334155;
+  font-style: italic;
+  line-height: 1.7;
+}
+.question strong { font-style: normal; }
+
+/* ── Answer block ── */
+.answer {
+  margin: 1rem 0;
+  padding: 1.2rem 1.4rem;
+  background: #f0fdf4;
+  border-left: 4px solid #059669;
+  border-radius: 0 10px 10px 0;
+}
+.answer .label {
+  display: inline-block;
+  padding: 0.15rem 0.7rem;
+  border-radius: 6px;
+  background: #059669;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  margin-bottom: 0.5rem;
+}
+.answer p { margin-bottom: 0.4rem; color: #064e3b; }
+.answer p:last-child { margin-bottom: 0; }
+.answer strong { color: #065f46; }
+
+/* ── V/F inline labels ── */
+.v-label, .f-label {
+  display: inline-block;
+  padding: 0 0.4rem;
+  border-radius: 4px;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+.v-label { background: #d1fae5; color: #065f46; }
+.f-label { background: #fee2e2; color: #991b1b; }
+
+/* ── Tables ── */
+.table-wrap { overflow-x: auto; margin: 0.8rem 0; }
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+thead th {
+  background: #1e293b;
+  color: #fff;
+  padding: 0.65rem 0.9rem;
+  text-align: left;
+  font-weight: 600;
+  white-space: nowrap;
+}
+thead th:first-child { border-radius: 8px 0 0 0; }
+thead th:last-child { border-radius: 0 8px 0 0; }
+tbody td {
+  padding: 0.6rem 0.9rem;
+  border-bottom: 1px solid #e9edf2;
+  color: #334155;
+}
+tbody tr:nth-child(even) { background: #f8fafc; }
+tbody tr:hover { background: #eef2ff; }
+
+/* ── Code inline ── */
+code {
+  font-family: "SF Mono", "Fira Code", "Fira Mono", Consolas, monospace;
+  background: #1e293b;
+  color: #e2e8f0;
+  padding: 0.15rem 0.45rem;
+  border-radius: 5px;
+  font-size: 0.85em;
+}
+
+/* ── Fill-in blanks ── */
+.blank {
+  display: inline-block;
+  min-width: 6em;
+  border-bottom: 2px dashed #2563eb;
+  color: #1e40af;
+  font-weight: 600;
+  text-align: center;
+  padding: 0 0.2rem;
+}
+
+/* ── Back to top ── */
+.back-top {
+  display: block;
+  width: fit-content;
+  margin: 2rem auto;
+  padding: 0.6rem 1.5rem;
+  border-radius: 30px;
+  background: #fff;
+  color: #2563eb;
+  text-decoration: none;
+  font-weight: 600;
+  font-size: 0.9rem;
+  border: 2px solid #2563eb;
+  transition: background 0.2s, color 0.2s;
+}
+.back-top:hover { background: #2563eb; color: #fff; }
+
+/* ── Responsive ── */
+@media (max-width: 640px) {
+  header h1 { font-size: 1.5rem; }
+  .topic-body { padding: 1rem 1.2rem; }
+  .topic-header { padding: 1rem 1.2rem; }
+  .topic-header h2 { font-size: 1rem; }
+  .toc { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Estudo — Sistemas Operacionais</h1>
+  <p>Revisão completa com teoria, questões e respostas comentadas</p>
+  <span class="badge">23 tópicos &middot; 08/06/2026</span>
+</header>
+
+<div class="container">
+
+<!-- ─── TOC ─── -->
+<nav class="toc" id="toc"></nav>
+
+<!-- ─── TOPIC 1 ─── -->
+<section class="topic" id="s1">
+  <div class="topic-header">
+    <span class="num">1</span>
+    <h2>Ciclo de Busca e Execução (PC, UC, ULA)</h2>
+  </div>
+  <div class="topic-body">
+    <div class="theory">
+      <h3>Teoria</h3>
+      <p>O <strong>Ciclo de Busca e Execução (Fetch-Execute Cycle)</strong> é o processo fundamental da CPU:</p>
+      <ol>
+        <li><strong>Busca (Fetch):</strong> O <strong>Program Counter (PC)</strong> contém o endereço da próxima instrução na memória. A <strong>Unidade de Controle (UC)</strong> busca essa instrução e a armazena no <strong>Registrador de Instrução (IR)</strong>.</li>
+        <li><strong>Decodificação (Decode):</strong> A <strong>UC</strong> decodifica a instrução para determinar qual operação executar e quais operandos utilizar.</li>
+        <li><strong>Execução (Execute):</strong> A <strong>ULA (Unidade Lógico-Aritmética)</strong> executa a operação (soma, subtração, AND, OR, etc.) sobre os operandos.</li>
+        <li><strong>Atualização do PC:</strong> A <strong>UC</strong> atualiza o <strong>PC</strong> para o próximo endereço (PC + 1 ou endereço de desvio).</li>
+      </ol>
+      <p><strong>Papéis:</strong></p>
+      <ul>
+        <li><strong>PC (Program Counter):</strong> registrador que aponta para a próxima instrução.</li>
+        <li><strong>UC (Unidade de Controle):</strong> coordena a busca, decodificação e controla o fluxo de dados. <strong>É ela quem atualiza o PC</strong>.</li>
+        <li><strong>ULA (Unidade Lógico-Aritmética):</strong> executa operações aritméticas e lógicas. <strong>Não atualiza o PC</strong>.</li>
+        <li><strong>Registradores:</strong> armazenam operandos, resultados intermediários e o próprio PC.</li>
+      </ul>
+    </div>
+    <div class="question">
+      No ciclo de busca e execução, o Program Counter (PC) desempenha um papel crucial. Qual das seguintes alternativas descreve precisamente a interação entre a Unidade de Controle (UC), os registradores e a ULA?
+    </div>
+    <div class="answer">
+      <span class="label">Resposta Correta</span>
+      <p>A <strong>UC decodifica a instrução apontada pelo PC</strong> e coordena a execução. A <strong>ULA realiza as operações aritméticas/lógicas</strong> definidas pela instrução decodificada. O <strong>PC é atualizado pela UC</strong> (não pela ULA), seja para a próxima instrução sequencial ou para um desvio.</p>
+      <p><strong>Justificativa:</strong> A ULA não tem função de controle — ela apenas processa dados. A atualização do PC é responsabilidade da UC (ou de um incrementador dedicado). A alternativa que atribui à ULA a atualização do PC está incorreta.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── TOPIC 2 ─── -->
+<section class="topic" id="s2">
+  <div class="topic-header">
+    <span class="num">2</span>
+    <h2>Arquitetura de Caches (L1, L2, L3)</h2>
+  </div>
+  <div class="topic-body">
+    <div class="theory">
+      <h3>Teoria</h3>
+      <p>A hierarquia de cache em processadores modernos segue esta organização típica:</p>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>Cache</th><th>Tamanho típico</th><th>Associatividade</th><th>Compartilhamento</th><th>Latência (ciclos)</th></tr></thead>
+        <tbody>
+          <tr><td><strong>L1</strong></td><td>32–64 KB</td><td>8-way</td><td><strong>Privada por core</strong> (dividida em L1d + L1i)</td><td>~2–4 ciclos</td></tr>
+          <tr><td><strong>L2</strong></td><td>256–512 KB</td><td>8–16 way</td><td>Geralmente <strong>privada por core</strong> (em CPUs modernas)</td><td>~10–15 ciclos</td></tr>
+          <tr><td><strong>L3</strong></td><td>2–64 MB</td><td>16–20 way</td><td><strong>Compartilhada entre todos os cores</strong></td><td>~30–50 ciclos</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p><strong>Características importantes:</strong></p>
+      <ul>
+        <li><strong>L1i (Instruction Cache):</strong> cache de instruções, exclusiva para o ciclo de busca.</li>
+        <li><strong>L1d (Data Cache):</strong> cache de dados.</li>
+        <li><strong>Coerência de cache:</strong> protocolos como MESI garantem que todos os cores vejam dados consistentes.</li>
+        <li><strong>Inclusão vs Exclusão:</strong> L3 geralmente é inclusiva (contém cópias das L2), mas designs modernos usam NINE (Non-Inclusive Non-Exclusive).</li>
+      </ul>
+    </div>
+    <div class="question">
+      Sobre a arquitetura de caches (L1, L2, L3) em processadores modernos. Qual das alternativas reflete a correta organização e comportamento físico/lógico dessas memórias?
+    </div>
+    <div class="answer">
+      <span class="label">Resposta Correta</span>
+      <p><strong>L1 é privada por core</strong> (tipicamente dividida em L1d e L1i), <strong>L2 é privada por core</strong> (na maioria das CPUs modernas Intel/AMD), e <strong>L3 é compartilhada entre todos os cores</strong>.</p>
+      <p><strong>Justificativa:</strong> A alternativa que afirma "L1 e L2 são compartilhadas e L3 é exclusiva" inverte a realidade. Caches L1 e L2 ficam próximas a cada core para baixa latência; L3 é um pool maior compartilhado para reduzir a taxa de miss.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── TOPIC 3 ─── -->
+<section class="topic" id="s3">
+  <div class="topic-header">
+    <span class="num">3</span>
+    <h2>Unidades Coprocessadoras (FPU, GPU, NPU)</h2>
+  </div>
+  <div class="topic-body">
+    <div class="theory">
+      <h3>Teoria</h3>
+      <p>Com o aumento da especialização, a <strong>ULA clássica</strong> (que lida com inteiros) foi complementada por unidades dedicadas:</p>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>Unidade</th><th>Função principal</th><th>Característica</th></tr></thead>
+        <tbody>
+          <tr><td><strong>ULA</strong></td><td>Operações inteiras (aritmética, lógica, shifts)</td><td>Baixa latência, uso geral</td></tr>
+          <tr><td><strong>FPU</strong></td><td>Operações de ponto flutuante (IEEE 754)</td><td>Alta precisão, latência maior que ULA; usa instruções SIMD (SSE, AVX)</td></tr>
+          <tr><td><strong>GPU</strong></td><td>Processamento gráfico e paralelo massivo</td><td>Arquitetura SIMT (Single Instruction, Multiple Threads); centenas/milhares de cores simples</td></tr>
+          <tr><td><strong>NPU</strong></td><td>Aceleração de Deep Learning</td><td>Operações matriciais (INT8, FP16); baixa precisão, alto throughput</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+    <div class="question">
+      O surgimento de unidades especializadas como FPU, GPU e NPU transformou o papel clássico da ULA. Sobre a divisão de trabalho entre elas, assinale a alternativa correta:
+    </div>
+    <div class="answer">
+      <span class="label">Resposta Correta</span>
+      <p><strong>A ULA lida com inteiros, a FPU processa ponto flutuante via instruções SIMD de alta latência, a GPU foca em paralelismo massivo de threads simples e a NPU acelera operações matriciais de baixa precisão.</strong></p>
+      <p><strong>Justificativa:</strong> Cada unidade tem seu domínio. A FPU não lida com inteiros (isso é da ULA). A GPU não é para operações precisas — é para throughput massivo. A NPU sacrifica precisão (INT8/FP16) por eficiência em matrizes de Deep Learning.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── TOPIC 4 ─── -->
+<section class="topic" id="s4">
+  <div class="topic-header">
+    <span class="num">4</span>
+    <h2>Hierarquia de Memória</h2>
+  </div>
+  <div class="topic-body">
+    <div class="theory">
+      <h3>Teoria</h3>
+      <p>A hierarquia de memória equilibra três fatores conflitantes: <strong>velocidade</strong>, <strong>capacidade</strong> e <strong>custo</strong>.</p>
+      <pre style="background:#1e293b;color:#e2e8f0;padding:1rem;border-radius:10px;font-size:0.85rem;line-height:1.6;overflow-x:auto;"><code>Mais rápida, menor capacidade, maior custo
+    |
+    Registradores (1 ciclo, ~1 KB)
+    Cache L1 (~4 ciclos, ~64 KB)
+    Cache L2 (~12 ciclos, ~512 KB)
+    Cache L3 (~40 ciclos, ~16 MB)
+    RAM (DRAM) (~100–300 ciclos, ~GB)
+    Armazenamento Externo (NVMe: ~&mu;s, SSD: ~100&mu;s, HDD: ~10ms, ~TB)
+    |
+Mais lenta, maior capacidade, menor custo</code></pre>
+      <p><strong>Princípio da Localidade:</strong></p>
+      <ul>
+        <li><strong>Localidade Temporal:</strong> dados/instruções acessados recentemente tendem a ser acessados novamente.</li>
+        <li><strong>Localidade Espacial:</strong> dados próximos a um acesso tendem a ser acessados.</li>
+      </ul>
+    </div>
+    <div class="question">
+      A hierarquia de memória busca balancear capacidade, custo e tempo de acesso. Ordenando do menor tempo de acesso (mais rápida) e menor capacidade para o maior tempo de acesso (mais lenta) e maior capacidade, temos:
+    </div>
+    <div class="answer">
+      <span class="label">Resposta Correta</span>
+      <p><strong>Registradores → Cache L1 → Cache L2 → RAM → Armazenamento Externo (NVMe/HDD).</strong></p>
+      <p><strong>Justificativa:</strong> Esta é a ordem clássica da hierarquia de memória. Note que L3 e NVMe podem aparecer como variações, mas a sequência principal é registradores → L1 → L2 → RAM → disco.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── TOPIC 5 ─── -->
+<section class="topic" id="s5">
+  <div class="topic-header">
+    <span class="num">5</span>
+    <h2>Memórias DDR (Double Data Rate)</h2>
+  </div>
+  <div class="topic-body">
+    <div class="theory">
+      <h3>Teoria</h3>
+      <p><strong>DDR (Double Data Rate)</strong> significa que os dados são transferidos <strong>nas duas bordas do clock</strong> (subida e descida), dobrando a taxa de transferência em relação ao SDR (Single Data Rate).</p>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>Geração</th><th>Clock (MHz)</th><th>Taxa (MT/s)</th><th>Tensão</th></tr></thead>
+        <tbody>
+          <tr><td><strong>DDR4</strong></td><td>800–1600</td><td>1600–3200</td><td>1.2V</td></tr>
+          <tr><td><strong>DDR5</strong></td><td>1600–2800</td><td>3200–5600+</td><td>1.1V</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p>Características que <strong>não</strong> definem DDR:</p>
+      <ul>
+        <li>❌ Full-Duplex (ler e escrever simultaneamente) — DDR usa barramento compartilhado half-duplex.</li>
+        <li>❌ Canais duplos (Dual Channel) — é uma configuração, não a definição de DDR.</li>
+        <li>❌ Taxa de clock dobrada — o clock permanece o mesmo; a taxa de transferência dobra.</li>
+      </ul>
+    </div>
+    <div class="question">
+      As memórias DDR (Double Data Rate) evoluíram através de gerações (DDR4, DDR5). A principal característica técnica que define o termo "Double Data Rate" é:
+    </div>
+    <div class="answer">
+      <span class="label">Resposta Correta</span>
+      <p><strong>A transferência de dados ocorre tanto na borda de subida quanto na borda de descida do sinal de clock.</strong></p>
+      <p><strong>Justificativa:</strong> O termo "Double Data Rate" refere-se especificamente a isso: dois dados por ciclo de clock. As alternativas sobre full-duplex, canais duplos ou clock dobrado são incorretas.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── TOPIC 6 ─── -->
+<section class="topic" id="s6">
+  <div class="topic-header">
+    <span class="num">6</span>
+    <h2>NTFS — Master File Table (MFT)</h2>
+  </div>
+  <div class="topic-body">
+    <div class="theory">
+      <h3>Teoria</h3>
+      <p>O <strong>NTFS</strong> (New Technology File System) organiza todos os arquivos e diretórios através da <strong>Master File Table (MFT)</strong>.</p>
+      <p><strong>Estrutura da MFT:</strong></p>
+      <ul>
+        <li>Cada arquivo/pasta tem ao menos um registro de 1 KB na MFT.</li>
+        <li>O registro contém atributos: <code>$STANDARD_INFORMATION</code>, <code>$FILE_NAME</code>, <code>$DATA</code>, <code>$SECURITY_DESCRIPTOR</code>, etc.</li>
+      </ul>
+      <p><strong>Arquivos muito pequenos (&lt; ~1 KB):</strong> são armazenados <strong>diretamente dentro do registro da MFT</strong> como <strong>dados residentes (resident data)</strong>. Isso elimina a necessidade de blocos de dados separados, economizando espaço e acelerando o acesso.</p>
+      <p><strong>Arquivos maiores:</strong> o atributo <code>$DATA</code> torna-se <strong>não-residente</strong> e aponta para clusters no disco via run-length encoding.</p>
+      <p><strong>Outros componentes:</strong></p>
+      <ul>
+        <li><code>$LogFile</code>: journaling do NTFS (redo/undo logs para metadados).</li>
+        <li><code>$Bitmap</code>: controle de clusters livres/ocupados.</li>
+        <li><code>$MFTMirr</code>: backup do início da MFT (proteção).</li>
+      </ul>
+    </div>
+    <div class="question">
+      No sistema de arquivos NTFS, a Master File Table (MFT) desempenha um papel central. Como o NTFS gerencia arquivos extremamente pequenos (geralmente menores que 1KB)?
+    </div>
+    <div class="answer">
+      <span class="label">Resposta Correta</span>
+      <p><strong>Eles são armazenados diretamente como dados residentes dentro do próprio registro da MFT.</strong></p>
+      <p><strong>Justificativa:</strong> Arquivos pequenos são mantidos dentro da MFT (resident data), sem alocar clusters separados. A alternativa que menciona <code>$LogFile</code> está incorreta — o journaling não armazena dados de arquivos, apenas registros de transação.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── TOPIC 7 ─── -->
+<section class="topic" id="s7">
+  <div class="topic-header">
+    <span class="num">7</span>
+    <h2>EXT4 — Extents</h2>
+  </div>
+  <div class="topic-body">
+    <div class="theory">
+      <h3>Teoria</h3>
+      <p>O <strong>EXT4</strong> substituiu o mapeamento por <strong>blocos indiretos</strong> do EXT3 pelo conceito de <strong>Extents</strong>.</p>
+      <p><strong>Blocos Indiretos (EXT3):</strong> Cada bloco de dados era apontado individualmente. Para arquivos grandes, usava-se blocos indiretos duplos e triplos, gerando alto overhead de metadados e múltiplos acessos a disco.</p>
+      <p><strong>Extents (EXT4):</strong> Um <strong>extent</strong> é um conjunto de blocos físicos contíguos. Um único extent descreve até 128 MB de dados contínuos com apenas 6 campos: <code>ee_block</code> (bloco lógico inicial), <code>ee_len</code> (comprimento), <code>ee_start_hi</code> / <code>ee_start_lo</code> (bloco físico inicial).</p>
+      <p><strong>Vantagens:</strong></p>
+      <ul>
+        <li>Redução drástica de metadados (menos ponteiros).</li>
+        <li>Menos fragmentação (alocação contígua).</li>
+        <li>Desempenho melhorado em arquivos grandes.</li>
+      </ul>
+    </div>
+    <div class="question">
+      O sistema de arquivos EXT4 introduziu o conceito de "Extents" para substituir o antigo mapeamento de blocos indiretos do EXT3. A principal vantagem dos Extents é:
+    </div>
+    <div class="answer">
+      <span class="label">Resposta Correta</span>
+      <p><strong>Reduzir a sobrecarga de metadados ao agrupar blocos contíguos em uma única entrada, eliminando a necessidade de múltiplos níveis de indireção.</strong></p>
+      <p><strong>Justificativa:</strong> Extents descrevem intervalos contíguos de blocos com uma única entrada, em vez de um ponteiro por bloco. Isso reduz metadados, acelera a navegação e diminui a fragmentação. A alternativa "eliminar metadados" é incorreta — metadados continuam existindo, apenas são mais compactos.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── TOPIC 8 ─── -->
+<section class="topic" id="s8">
+  <div class="topic-header">
+    <span class="num">8</span>
+    <h2>APFS — Clones e Copy-on-Write</h2>
+  </div>
+  <div class="topic-body">
+    <div class="theory">
+      <h3>Teoria</h3>
+      <p>O <strong>APFS (Apple File System)</strong> foi projetado para SSDs/Flash com recursos avançados:</p>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>Recurso</th><th>Descrição</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Copy-on-Write (CoW)</strong></td><td>Clones de arquivos compartilham blocos; apenas quando um é modificado, novos blocos são alocados</td></tr>
+          <tr><td><strong>Snapshots</strong></td><td>Instantâneos point-in-time do volume</td></tr>
+          <tr><td><strong>Space Sharing</strong></td><td>Múltiplos volumes compartilham o mesmo pool de armazenamento livre</td></tr>
+          <tr><td><strong>Clones</strong></td><td>Cópia instantânea de arquivos sem duplicar dados</td></tr>
+          <tr><td><strong>Encryption</strong></td><td>Criptografia nativa por arquivo</td></tr>
+          <tr><td><strong>Integrity</strong></td><td>Checksums para proteção contra bit-rot</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p><strong>Clone:</strong> <code>cp --reflink</code> (macOS <code>clonefile</code>). Cria um ponteiro para os mesmos blocos do original. Apenas quando um dos dois é modificado, o CoW aloca novos blocos.</p>
+    </div>
+    <div class="question">
+      O APFS (Apple File System) foi projetado especificamente com foco em memórias Flash/SSD. Qual recurso nativo do APFS permite criar cópias instantâneas de arquivos (clones) ocupando espaço em disco adicional quase nulo no momento da criação?
+    </div>
+    <div class="answer">
+      <span class="label">Resposta Correta</span>
+      <p><strong>Copy-on-Write (Clones).</strong></p>
+      <p><strong>Justificativa:</strong> O APFS implementa clones via Copy-on-Write. O clone compartilha todos os blocos com o original; apenas em modificações futuras o espaço é consumido. Não tem relação com bit-rot protection.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── TOPIC 9 ─── -->
+<section class="topic" id="s9">
+  <div class="topic-header">
+    <span class="num">9</span>
+    <h2>FAT32 — Limitação de 4 GB</h2>
+  </div>
+  <div class="topic-body">
+    <div class="theory">
+      <h3>Teoria</h3>
+      <p>O <strong>FAT32</strong> (File Allocation Table 32) usa um campo de <strong>32 bits</strong> para armazenar o tamanho do arquivo no diretório. Isso limita:</p>
+      <ul>
+        <li><strong>Tamanho máximo de arquivo:</strong> 2³² − 1 = <strong>4.294.967.295 bytes = 4 GB − 1 byte</strong></li>
+        <li><strong>Tamanho máximo de volume:</strong> 2 TB (com setores de 512 bytes)</li>
+      </ul>
+      <p><strong>Alternativas:</strong></p>
+      <ul>
+        <li><strong>exFAT:</strong> criado pela Microsoft para superar as limitações do FAT32 sem o overhead do NTFS. Suporta arquivos &gt; 4 GB e volumes &gt; 64 ZB.</li>
+        <li><strong>NTFS:</strong> suporta arquivos até 16 EB, mas com mais overhead de metadados.</li>
+      </ul>
+    </div>
+    <div class="question">
+      O sistema de arquivos FAT32 possui uma limitação arquitetural famosa decorrente do tamanho do campo utilizado para registrar o tamanho de cada arquivo em sua tabela. Essa limitação restringe o tamanho máximo de um arquivo individual a:
+    </div>
+    <div class="answer">
+      <span class="label">Resposta Correta</span>
+      <p><strong>4 GB menos 1 byte.</strong></p>
+      <p><strong>Justificativa:</strong> O campo de 32 bits sem sinal para o tamanho do arquivo permite no máximo 4.294.967.295 bytes. A alternativa "2 GB menos 1 byte" seria para um campo de 32 bits <strong>com sinal</strong>. ExFAT foi a solução da Microsoft para superar esse limite.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── TOPIC 10 ─── -->
+<section class="topic" id="s10">
+  <div class="topic-header">
+    <span class="num">10</span>
+    <h2>TLB Miss com Page Hit</h2>
+  </div>
+  <div class="topic-body">
+    <div class="theory">
+      <h3>Teoria</h3>
+      <p>A <strong>TLB (Translation Lookaside Buffer)</strong> é um cache de traduções de endereços virtuais para físicos, operado pela <strong>MMU (Memory Management Unit)</strong>.</p>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>Cenário</th><th>Ação</th><th>Custo</th></tr></thead>
+        <tbody>
+          <tr><td><strong>TLB Hit</strong></td><td>Tradução instantânea</td><td>1 ciclo</td></tr>
+          <tr><td><strong>TLB Miss + Page Hit</strong></td><td>MMU percorre a Tabela de Páginas (page walk) na RAM</td><td>~10–100 ciclos</td></tr>
+          <tr><td><strong>TLB Miss + Page Fault</strong></td><td>Página não está na RAM → interrupção → kernel carrega do disco</td><td>~10⁷ ciclos</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p><strong>TLB Miss com Page Hit:</strong> a página está na RAM, mas a tradução não está na TLB. A MMU realiza um <strong>page walk</strong> (caminhada pela tabela de páginas multinível) para encontrar a entrada e carregá-la na TLB. O processo <strong>não</strong> é suspenso e <strong>não</strong> há acesso a disco.</p>
+    </div>
+    <div class="question">
+      Quando ocorre um TLB Miss, mas a página correspondente está presente na memória RAM (Page Hit na Tabela de Páginas), qual é o impacto no processamento?
+    </div>
+    <div class="answer">
+      <span class="label">Resposta Correta</span>
+      <p><strong>A MMU percorre a tabela de páginas para obter a tradução e carrega a entrada na TLB; o processo continua sem acesso a disco.</strong></p>
+      <p><strong>Justificativa:</strong> Não há interrupção de hardware, nem suspensão do processo, nem swap. O page walk resolve a tradução a partir da tabela de páginas já residente na RAM. Apenas um TLB Miss com <strong>Page Fault</strong> (página ausente) gera interrupção e swap.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── TOPIC 11 ─── -->
+<section class="topic" id="s11">
+  <div class="topic-header">
+    <span class="num">11</span>
+    <h2>Journaling — Metadata Journaling (Ordered Mode)</h2>
+  </div>
+  <div class="topic-body">
+    <div class="theory">
+      <h3>Teoria</h3>
+      <p><strong>Journaling</strong> garante consistência do sistema de arquivos após falhas, registrando operações pendentes em um log (journal).</p>
+      <p><strong>Modos de journaling no EXT4:</strong></p>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>Modo</th><th>O que é journalado</th><th>Segurança</th><th>Desempenho</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Writeback</strong></td><td>Apenas metadados</td><td>Baixa (dados podem ficar corrompidos)</td><td>Alto</td></tr>
+          <tr><td><strong>Ordered (Metadata Journaling)</strong></td><td>Apenas metadados, mas <strong>dados são escritos primeiro</strong></td><td>Média</td><td>Médio</td></tr>
+          <tr><td><strong>Data (Full Journaling)</strong></td><td>Metadados <strong>e</strong> dados</td><td>Alta</td><td>Baixo</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p><strong>Ordered Mode (padrão no EXT4):</strong></p>
+      <ol>
+        <li>Dados do usuário são escritos nos blocos finais <strong>primeiro</strong>.</li>
+        <li>Metadados (ponteiros, tamanho, timestamps) são escritos no <strong>journal</strong>.</li>
+        <li>Após confirmação, metadados são aplicados (checkpoint).</li>
+        <li>Se o sistema falha, o journal permite reaplicar (redo) ou descartar (undo) operações incompletas.</li>
+      </ol>
+      <p>Isso garante que metadados nunca apontem para blocos de dados corrompidos (pois os dados já foram escritos).</p>
+    </div>
+    <div class="question">
+      Sistemas de arquivos modernos usam Journaling para garantir a consistência estrutural. No modo de journaling conhecido como "Metadata Journaling" (ou Ordered Mode), o que é gravado no log diário?
+    </div>
+    <div class="answer">
+      <span class="label">Resposta Correta</span>
+      <p><strong>Apenas os metadados são gravados no journal; os dados do usuário são escritos diretamente nos blocos finais antes da confirmação dos metadados.</strong></p>
+      <p><strong>Justificativa:</strong> No Ordered Mode, apenas metadados vão para o journal. Dados são escritos primeiro nos blocos finais para garantir que, se a falha ocorrer, os metadados no journal nunca referenciem dados inválidos. A alternativa que diz "dados e metadados são duplicados" descreve o Full Data Journaling.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── TOPIC 12 ─── -->
+<section class="topic" id="s12">
+  <div class="topic-header">
+    <span class="num">12</span>
+    <h2>FPU, GPU, NPU — Verdadeiro ou Falso</h2>
+  </div>
+  <div class="topic-body">
+    <div class="theory">
+      <h3>Teoria</h3>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>Unidade</th><th>Opera com</th><th>Precisão</th><th>Arquitetura</th><th>Aplicação</th></tr></thead>
+        <tbody>
+          <tr><td><strong>FPU</strong></td><td>Ponto flutuante (float/double)</td><td>Alta</td><td>Pipeline escalar/SIMD</td><td>Cálculos científicos, 3D</td></tr>
+          <tr><td><strong>GPU</strong></td><td>Paralelismo massivo</td><td>Baixa/média</td><td>SIMT (centenas de cores)</td><td>Gráficos, GPGPU</td></tr>
+          <tr><td><strong>NPU</strong></td><td>Matrizes (INT8, FP16)</td><td>Baixa</td><td>Systolic array</td><td>Deep Learning / IA</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+    <div class="question">
+      <p><strong>[Coprocessadoras (FPU, GPU, NPU)]</strong> Avalie as sentenças abaixo como Verdadeiras (V) ou Falsas (F) e assinale a sequência correta:</p>
+      <p>I. A FPU lida nativamente com operações matemáticas de inteiros de alta precisão em sistemas embarcados.</p>
+      <p>II. GPUs utilizam uma arquitetura do tipo SIMD/SIMT (Single Instruction, Multiple Threads/Data) otimizada para throughput massivo.</p>
+      <p>III. NPUs aceleram a execução de operações matriciais com tipos de dados de baixa precisão (como INT8 ou FP16) comuns em Deep Learning.</p>
+      <p>IV. O barramento PCIe é um limitador crítico para o desempenho de processamento quando grandes volumes de dados são transferidos para a GPU externa.</p>
+    </div>
+    <div class="answer">
+      <span class="label">Resposta Correta</span>
+      <p><span class="f-label">F</span> &nbsp; <span class="v-label">V</span> &nbsp; <span class="v-label">V</span> &nbsp; <span class="v-label">V</span></p>
+      <p><strong>Justificativa:</strong></p>
+      <p><strong>I — Falsa:</strong> FPU lida com <strong>ponto flutuante</strong>, não com inteiros. Inteiros são domínio da ULA.</p>
+      <p><strong>II — Verdadeira:</strong> SIMD/SIMT é a arquitetura fundamental das GPUs para throughput massivo.</p>
+      <p><strong>III — Verdadeira:</strong> NPUs são projetadas para operações matriciais de baixa precisão (INT8, FP16) em Deep Learning.</p>
+      <p><strong>IV — Verdadeira:</strong> PCIe é um gargalo conhecido para transferência de dados CPU ↔ GPU.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── TOPIC 13 ─── -->
+<section class="topic" id="s13">
+  <div class="topic-header">
+    <span class="num">13</span>
+    <h2>Escalonamento de Processos — Verdadeiro ou Falso</h2>
+  </div>
+  <div class="topic-body">
+    <div class="theory">
+      <h3>Teoria</h3>
+      <div class="table-wrap">
+      <table>
+        <thead><tr><th>Algoritmo</th><th>Preemptivo?</th><th>Descrição</th></tr></thead>
+        <tbody>
+          <tr><td><strong>FCFS</strong></td><td>Não</td><td>Executa na ordem de chegada; sofre do efeito comboio</td></tr>
+          <tr><td><strong>SJF</strong></td><td>Não</td><td>Seleciona o processo com menor tempo de execução restante</td></tr>
+          <tr><td><strong>SRTF</strong></td><td><strong>Sim</strong></td><td>Versão preemptiva do SJF</td></tr>
+          <tr><td><strong>Round Robin</strong></td><td>Sim</td><td>Cada processo recebe um quantum de tempo; se não termina, volta ao fim da fila</td></tr>
+        </tbody>
+      </table>
+      </div>
+      <p><strong>Relação RR e FCFS:</strong> Quando o quantum do Round Robin é <strong>infinitamente maior</strong> que o tempo de execução de qualquer processo, cada processo executa até o fim sem ser interrompido, comportamento idêntico ao FCFS.</p>
+      <p><strong>Hard Real-Time:</strong> Prioriza o <strong>cumprimento de deadlines</strong> (determinismo), não o throughput. Perder um deadline em hard real-time pode ser catastrófico.</p>
+      <p><strong>Context Switch:</strong> Ao trocar de processo, a MMU precisa invalidar/atualizar a TLB (Translation Lookaside Buffer) e os mapas de paginação, gerando overhead de hardware.</p>
+    </div>
+    <div class="question">
+      <p><strong>[Escalonamento]</strong> Avalie as sentenças abaixo como Verdadeiras (V) ou Falsas (F) e assinale a sequência correta:</p>
+      <p>I. O algoritmo Round Robin torna-se idêntico ao First-Come, First-Served (FCFS) se o tamanho do quantum de tempo for infinitamente maior que o tempo de execução dos processos.</p>
+      <p>II. Escalonamento em Sistemas de Tempo Real Rígido (Hard Real-Time) prioriza o throughput total em detrimento do determinismo de prazos (deadlines).</p>
+      <p>III. O algoritmo Shortest Remaining Time First (SRTF) é a versão preemptiva do Shortest Job First (SJF).</p>
+      <p>IV. Mudanças de contexto entre processos geram sobrecarga de hardware devido à necessidade de invalidação/atualização dos mapas de paginação na MMU.</p>
+    </div>
+    <div class="answer">
+      <span class="label">Resposta Correta</span>
+      <p><span class="v-label">V</span> &nbsp; <span class="f-label">F</span> &nbsp; <span class="v-label">V</span> &nbsp; <span class="v-label">V</span></p>
+      <p><strong>Justificativa:</strong></p>
+      <p><strong>I — Verdadeira:</strong> Quantum infinito → cada processo roda até terminar → comportamento FCFS.</p>
+      <p><strong>II — Falsa:</strong> Hard Real-Time prioriza <strong>deadlines</strong>, não throughput.</p>
+      <p><strong>III — Verdadeira:</strong> SRTF = SJF preemptivo; a cada novo processo, o scheduler verifica se o processo atual ainda tem o menor tempo restante.</p>
+      <p><strong>IV — Verdadeira:</strong> Toda troca de contexto requer invalidar a TLB e atualizar registradores da MMU (como CR3 no x86).</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── TOPIC 14 ─── -->
+<section class="topic" id="s14">
+  <div class="topic-header">
+    <span class="num">14</span>
+    <h2>Memória Virtual e Paginação — Verdadeiro ou Falso</h2>
+  </div>
+  <div class="topic-body">
+    <div class="theory">
+      <h3>Teoria</h3>
+      <p><strong>Tabela de Páginas Invertida:</strong> Em vez de uma entrada por página virtual (que pode ser enorme em sistemas 64-bit), mantém uma entrada <strong>por frame físico</strong>. Economiza memória em sistemas com grandes espaços de endereçamento.</p>
+      <p><strong>Page Fault:</strong> Ocorre quando a MMU tenta traduzir um endereço virtual e a página não está carregada na RAM. O kernel trata a falta carregando do disco (swap).</p>
+      <p><strong>Huge Pages:</strong> Páginas maiores (2 MB ou 1 GB vs 4 KB). <strong>Reduzem</strong> o número de entradas na TLB para um determinado conjunto de dados, <strong>diminuindo</strong> TLB misses e melhorando desempenho em bancos de dados.</p>
+      <p><strong>LRU (Least Recently Used):</strong> Substitui a página que <strong>não foi acessada há mais tempo</strong> (menos recentemente usada), não a que está na memória há mais tempo (essa seria FIFO).</p>
+    </div>
+    <div class="question">
+      <p><strong>[Memória Virtual e Paginação]</strong> Avalie as sentenças abaixo como Verdadeiras (V) ou Falsas (F) e assinale a sequência correta:</p>
+      <p>I. A Tabela de páginas invertida mantém uma entrada para cada frame físico da RAM, em vez de uma entrada por página lógica do processo, economizando espaço em sistemas com grande espaço de endereçamento.</p>
+      <p>II. Um "Page Fault" ocorre quando a MMU tenta traduzir um endereço cuja página lógica correspondente não está carregada na memória física RAM.</p>
+      <p>III. O uso de Huge Pages (páginas de tamanho expandido) aumenta o overhead de buscas na TLB para bancos de dados de larga escala.</p>
+      <p>IV. O algoritmo de substituição de páginas LRU (Least Recently Used) substitui a página que está na memória há mais tempo, independente de quando foi acessada.</p>
+    </div>
+    <div class="answer">
+      <span class="label">Resposta Correta</span>
+      <p><span class="v-label">V</span> &nbsp; <span class="v-label">V</span> &nbsp; <span class="f-label">F</span> &nbsp; <span class="f-label">F</span></p>
+      <p><strong>Justificativa:</strong></p>
+      <p><strong>I — Verdadeira:</strong> Tabela invertida → 1 entrada por frame físico, economizando espaço.</p>
+      <p><strong>II — Verdadeira:</strong> Definição clássica de Page Fault.</p>
+      <p><strong>III — Falsa:</strong> Huge Pages <strong>reduzem</strong> o overhead da TLB (menos entradas necessárias), não aumentam.</p>
+      <p><strong>IV — Falsa:</strong> LRU substitui a página <strong>menos recentemente usada</strong>, não a mais antiga (FIFO que faz isso).</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── TOPIC 15 ─── -->
+<section class="topic" id="s15">
+  <div class="topic-header">
+    <span class="num">15</span>
+    <h2>Sistemas de Arquivos e VFS — Verdadeiro ou Falso</h2>
+  </div>
+  <div class="topic-body">
+    <div class="theory">
+      <h3>Teoria</h3>
+      <p><strong>Metadados de arquivo:</strong> nome, permissões, timestamps, tamanho, ponteiros para blocos. <strong>Não</strong> incluem o conteúdo textual do arquivo — isso são os <strong>dados</strong> do arquivo.</p>
+      <p><strong>Inode (Linux):</strong> Estrutura que armazena metadados (permissões, timestamps, ponteiros para blocos). <strong>Não armazena o nome do arquivo</strong> — o nome fica no diretório (dentry).</p>
+      <p><strong>VFS (Virtual File System):</strong> Camada de abstração do kernel Linux que permite suportar múltiplos sistemas de arquivos. Mantém caches:</p>
+      <ul>
+        <li><strong>dentry cache:</strong> acelera resolução de caminhos (ex: <code>/home/user/file.txt</code>).</li>
+        <li><strong>inode cache:</strong> acelera acesso a inodes.</li>
+        <li><strong>page cache:</strong> acelera acesso a blocos de dados.</li>
+      </ul>
+      <p><strong>Hard Links:</strong> Múltiplos nomes de diretório apontando para o mesmo inode. <strong>Não podem cruzar sistemas de arquivos</strong> (partições diferentes têm tabelas de inodes distintas).</p>
+      <p><strong>Soft Links (Symlinks):</strong> Podem cruzar sistemas de arquivos (são apenas arquivos especiais contendo o caminho de destino).</p>
+    </div>
+    <div class="question">
+      <p><strong>[Sistemas de Arquivos e VFS]</strong> Avalie as sentenças abaixo como Verdadeiras (V) ou Falsas (F) e assinale a sequência correta:</p>
+      <p>I. Metadados de um arquivo incluem seu nome, conteúdo textual completo, permissões de segurança e carimbos de data/hora.</p>
+      <p>II. No Linux, um Inode armazena os metadados do arquivo e os ponteiros para os blocos de dados, mas não armazena o nome do arquivo.</p>
+      <p>III. O VFS gerencia o cache de nomes de caminhos (dentry cache) para acelerar a resolução de diretórios frequentemente acessados.</p>
+      <p>IV. Hard links criados em sistemas Unix podem apontar para arquivos localizados em partições de sistemas de arquivos fisicamente distintos.</p>
+    </div>
+    <div class="answer">
+      <span class="label">Resposta Correta</span>
+      <p><span class="f-label">F</span> &nbsp; <span class="v-label">V</span> &nbsp; <span class="v-label">V</span> &nbsp; <span class="f-label">F</span></p>
+      <p><strong>Justificativa:</strong></p>
+      <p><strong>I — Falsa:</strong> O <strong>conteúdo textual</strong> não é metadado — é o dado do arquivo. Metadados são nome, permissões, timestamps, etc.</p>
+      <p><strong>II — Verdadeira:</strong> O inode contém metadados e ponteiros para blocos; o nome fica no diretório (dentry).</p>
+      <p><strong>III — Verdadeira:</strong> O VFS mantém o dentry cache para acelerar a resolução de caminhos.</p>
+      <p><strong>IV — Falsa:</strong> Hard links <strong>não podem</strong> cruzar sistemas de arquivos (partições diferentes). Symlinks podem.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── TOPIC 16 ─── -->
+<section class="topic" id="s16">
+  <div class="topic-header">
+    <span class="num">16</span>
+    <h2>EXT4 — Preenchimento de Lacunas</h2>
+  </div>
+  <div class="topic-body">
+    <div class="question">
+      "EXT4 substituiu blocos indiretos pelo conceito de <span class="blank">&nbsp;Extents&nbsp;</span>, que agrupa blocos contíguos. O recurso de alocação <span class="blank">&nbsp;Atrasada (Delayed)&nbsp;</span> adia a decisão física de gravação até os buffers esvaziarem, reduzindo fragmentação. Além disso, a indexação de grandes diretórios usa árvores orientadas a hash chamadas <span class="blank">&nbsp;H-Trees&nbsp;</span>."
+    </div>
+    <div class="answer">
+      <span class="label">Resposta Correta</span>
+      <p><strong>Extents / Atrasada (Delayed) / H-Trees</strong></p>
+      <p><strong>Justificativa:</strong></p>
+      <p>1. <strong>Extents:</strong> Agrupam blocos contíguos em uma única entrada de metadado.</p>
+      <p>2. <strong>Alocação Atrasada (Delayed Allocation):</strong> O EXT4 adia a alocação física até que os buffers sejam liberados (via <code>fsync</code> ou pressão de memória), permitindo ao alocador escolher blocos contíguos e reduzir fragmentação.</p>
+      <p>3. <strong>H-Trees (HTree):</strong> Índice baseado em hash para diretórios grandes, substituindo a busca linear do EXT3 e reduzindo a complexidade de O(n) para O(log n).</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── TOPIC 17 ─── -->
+<section class="topic" id="s17">
+  <div class="topic-header">
+    <span class="num">17</span>
+    <h2>APFS — Preenchimento de Lacunas</h2>
+  </div>
+  <div class="topic-body">
+    <div class="question">
+      "APFS implementa o mecanismo de <span class="blank">&nbsp;Copy-on-Write (Clones)&nbsp;</span>, o que significa que duplicar um arquivo não consome espaço inicial. O recurso de <span class="blank">&nbsp;Compartilhamento de Espaço&nbsp;</span> permite que vários volumes lógicos dinâmicos usem o mesmo pool de armazenamento livre físico. Toda a sua arquitetura foi otimizada para tirar vantagem nativa de mídias <span class="blank">&nbsp;Flash (SSDs)&nbsp;</span>."
+    </div>
+    <div class="answer">
+      <span class="label">Resposta Correta</span>
+      <p><strong>Copy-on-Write (Clones) / Compartilhamento de Espaço / Flash (SSDs)</strong></p>
+      <p><strong>Justificativa:</strong></p>
+      <p>1. <strong>Copy-on-Write (CoW) / Clones:</strong> Clones compartilham blocos; espaço só é consumido em modificações.</p>
+      <p>2. <strong>Compartilhamento de Espaço (Space Sharing):</strong> Permite que múltiplos volumes APFS no mesmo contêiner compartilhem dinamicamente o espaço livre.</p>
+      <p>3. <strong>Flash (SSDs):</strong> O APFS foi projetado do zero para SSDs, com otimizações como TRIM nativo e alocação que minimiza write amplification.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── TOPIC 18 ─── -->
+<section class="topic" id="s18">
+  <div class="topic-header">
+    <span class="num">18</span>
+    <h2>FAT32 — Preenchimento de Lacunas</h2>
+  </div>
+  <div class="topic-body">
+    <div class="question">
+      "FAT32 mapeia o espaço em disco usando uma tabela de encadeamento simples indexada por números de <span class="blank">&nbsp;Clusters&nbsp;</span>. Devido à largura desse campo de controle, arquivos individuais estão limitados rigidamente ao tamanho de <span class="blank">&nbsp;4 GB menos 1 byte&nbsp;</span>. Para solucionar isso em mídias de alta capacidade sem o overhead do NTFS, a Microsoft projetou o <span class="blank">&nbsp;exFAT&nbsp;</span>."
+    </div>
+    <div class="answer">
+      <span class="label">Resposta Correta</span>
+      <p><strong>Clusters / 4 GB menos 1 byte / exFAT</strong></p>
+      <p><strong>Justificativa:</strong></p>
+      <p>1. <strong>Clusters:</strong> O FAT32 usa uma tabela de alocação indexada por números de cluster (32 bits), encadeando clusters para formar arquivos.</p>
+      <p>2. <strong>4 GB menos 1 byte:</strong> Limite do campo de 32 bits sem sinal para o tamanho do arquivo.</p>
+      <p>3. <strong>exFAT:</strong> Sistema de arquivos da Microsoft que remove o limite de 4 GB e é leve (sem journaling), ideal para cartões SD e pendrives.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── TOPIC 19 ─── -->
+<section class="topic" id="s19">
+  <div class="topic-header">
+    <span class="num">19</span>
+    <h2>Pipeline de Cache — Preenchimento de Lacunas</h2>
+  </div>
+  <div class="topic-body">
+    <div class="question">
+      "As instruções no ciclo de instrução exigem barramentos limpos. A busca é realizada inicialmente na cache <span class="blank">&nbsp;L1i&nbsp;</span>. Se ocorrer um <span class="blank">&nbsp;Cache Miss&nbsp;</span>, a busca propaga-se para as caches inferiores e, finalmente, para a <span class="blank">&nbsp;Memória RAM&nbsp;</span>, gerando maior latência de ciclos."
+    </div>
+    <div class="answer">
+      <span class="label">Resposta Correta</span>
+      <p><strong>L1i / Cache Miss / Memória RAM</strong></p>
+      <p><strong>Justificativa:</strong></p>
+      <p>1. <strong>L1i (L1 Instruction Cache):</strong> Cache de nível 1 dedicada a instruções (separada da L1d). A busca de instruções começa aqui.</p>
+      <p>2. <strong>Cache Miss:</strong> Quando a instrução não está na L1i, a busca propaga para L2, L3 e finalmente RAM.</p>
+      <p>3. <strong>Memória RAM:</strong> Último nível antes do armazenamento permanente; a latência é de centenas de ciclos.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── TOPIC 20 ─── -->
+<section class="topic" id="s20">
+  <div class="topic-header">
+    <span class="num">20</span>
+    <h2>MMU / TLB / Page Fault — Preenchimento de Lacunas</h2>
+  </div>
+  <div class="topic-body">
+    <div class="question">
+      "A unidade de hardware encarregada de interceptar e traduzir os endereços lógicos em físicos é a <span class="blank">&nbsp;MMU&nbsp;</span>. Ela utiliza a <span class="blank">&nbsp;TLB&nbsp;</span> localizada próxima ao processador como um atalho de cache de tradução. Quando uma página mapeada não está na RAM, ocorre um <span class="blank">&nbsp;Page Fault&nbsp;</span>."
+    </div>
+    <div class="answer">
+      <span class="label">Resposta Correta</span>
+      <p><strong>MMU / TLB / Page Fault</strong></p>
+      <p><strong>Justificativa:</strong></p>
+      <p>1. <strong>MMU (Memory Management Unit):</strong> Hardware da CPU que traduz endereços virtuais para físicos.</p>
+      <p>2. <strong>TLB (Translation Lookaside Buffer):</strong> Cache de traduções recentes dentro da MMU.</p>
+      <p>3. <strong>Page Fault:</strong> Exceção gerada quando a página virtual não reside na RAM; o kernel a trata carregando do disco.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── TOPIC 21 ─── -->
+<section class="topic" id="s21">
+  <div class="topic-header">
+    <span class="num">21</span>
+    <h2>Paralelismo / Locks / Deadlock — Preenchimento de Lacunas</h2>
+  </div>
+  <div class="topic-body">
+    <div class="question">
+      "Em sistemas de processamento multicore, a execução de múltiplas threads de forma simultânea e real em cores distintos caracteriza o <span class="blank">&nbsp;Paralelismo&nbsp;</span>. Para evitar falhas de concorrência em regiões críticas, utilizam-se primitivas de <span class="blank">&nbsp;Exclusão Mútua (Locks)&nbsp;</span>, que se mal planejadas podem levar a threads entrarem em <span class="blank">&nbsp;Deadlock&nbsp;</span>."
+    </div>
+    <div class="answer">
+      <span class="label">Resposta Correta</span>
+      <p><strong>Paralelismo / Exclusão Mútua (Locks) / Deadlock</strong></p>
+      <p><strong>Justificativa:</strong></p>
+      <p>1. <strong>Paralelismo:</strong> Execução simultânea genuína em múltiplos cores (diferente de concorrência, que é intercalada).</p>
+      <p>2. <strong>Exclusão Mútua (Locks):</strong> Primitivas (mutex, semáforo) que impedem que duas threads acessem uma região crítica simultaneamente.</p>
+      <p>3. <strong>Deadlock:</strong> Estado onde threads aguardam indefinidamente por recursos retidos umas pelas outras.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── TOPIC 22 ─── -->
+<section class="topic" id="s22">
+  <div class="topic-header">
+    <span class="num">22</span>
+    <h2>Kernel / VFS / Inodes — Preenchimento de Lacunas</h2>
+  </div>
+  <div class="topic-body">
+    <div class="question">
+      "Para abstrair as diferenças entre os diversos sistemas de arquivos (como EXT4, FAT ou NTFS), o sistema operacional usa uma camada de abstração chamada <span class="blank">&nbsp;VFS (Virtual File System)&nbsp;</span>. Por sua vez, ao acessar um arquivo no sistema Linux, o sistema operacional localiza os metadados necessários, como permissões e localização dos blocos de dados no disco, através de estruturas denominadas <span class="blank">&nbsp;Inodes&nbsp;</span>."
+    </div>
+    <div class="answer">
+      <span class="label">Resposta Correta</span>
+      <p><strong>VFS (Virtual File System) / Inodes</strong></p>
+      <p><strong>Justificativa:</strong></p>
+      <p>1. <strong>VFS (Virtual File System):</strong> Camada de abstração do kernel Linux que provê uma interface comum para diferentes sistemas de arquivos.</p>
+      <p>2. <strong>Inodes:</strong> Estruturas de dados no disco (e no cache do VFS) que armazenam metadados do arquivo (permissões, timestamps, ponteiros para blocos), mas <strong>não o nome</strong>.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ─── TOPIC 23 ─── -->
+<section class="topic" id="s23">
+  <div class="topic-header">
+    <span class="num">23</span>
+    <h2>Swap / Thrashing / Tabela Invertida — Preenchimento de Lacunas</h2>
+  </div>
+  <div class="topic-body">
+    <div class="question">
+      "Em cenários de alta demanda por memória RAM, quando o sistema operacional necessita liberar espaço físico movendo dados para o disco, ocorre o processo conhecido como <span class="blank">&nbsp;Page Out (Swap)&nbsp;</span>. Caso a taxa de falhas de página se torne excessivamente alta, levando o sistema a gastar mais tempo na transferência de páginas do que na execução de processos, caracteriza-se o estado de <span class="blank">&nbsp;Thrashing&nbsp;</span>. Para mitigar o consumo de memória das estruturas de tradução em sistemas de 64 bits com grandes espaços de endereçamento, muitos kernels modernos optam pelo uso de uma <span class="blank">&nbsp;Tabela de Páginas Invertida&nbsp;</span>, que mapeia o endereço físico diretamente, otimizando o uso de memória da própria estrutura de controle."
+    </div>
+    <div class="answer">
+      <span class="label">Resposta Correta</span>
+      <p><strong>Page Out (Swap) / Thrashing / Tabela de Páginas Invertida</strong></p>
+      <p><strong>Justificativa:</strong></p>
+      <p>1. <strong>Page Out (Swap):</strong> Processo de mover páginas da RAM para o disco (swap out) para liberar memória física.</p>
+      <p>2. <strong>Thrashing:</strong> Estado em que o sistema gasta mais tempo com paginação (page in/page out) do que executando processos. Ocorre quando a soma dos working sets excede a RAM disponível.</p>
+      <p>3. <strong>Tabela de Páginas Invertida:</strong> Estrutura que mantém uma entrada por frame físico (em vez de por página virtual), economizando memória em sistemas 64-bit com grandes espaços de endereçamento.</p>
+    </div>
+  </div>
+</section>
+
+<a class="back-top" href="#">↑ Voltar ao topo</a>
+
+</div><!-- /container -->
+
+<script>
+(function() {
+  var toc = document.getElementById('toc');
+  var topics = document.querySelectorAll('.topic');
+  topics.forEach(function(t) {
+    var id = t.id;
+    var num = t.querySelector('.topic-header .num').textContent;
+    var title = t.querySelector('.topic-header h2').textContent;
+    var a = document.createElement('a');
+    a.href = '#' + id;
+    a.innerHTML = '<span class="num">' + num + '</span> ' + title;
+    toc.appendChild(a);
+  });
+})();
+</script>
+
+</body>
+</html>
